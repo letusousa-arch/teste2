@@ -1,3 +1,4 @@
+window.alert("Isso ainda esta em desenvolvimento")
 window.alert("oi eu sou barbosa")
 window.confirm("você gosta de sorvente?")
 var comida= window.prompt("qual é sua comida favorita?")
@@ -15,6 +16,35 @@ let intervaloInimigos;
 let loopJogo;
 let tiros = [];
 let inimigos = [];
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function tocarSomTiro() {
+    // Ativa o áudio caso o navegador tenha bloqueado
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'square'; // Som estilo arcade / 8-bit
+    
+    // Frequência rápida descendo (efeito laser/tiro)
+    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+
+    // Controle do volume (fade out rápido)
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+}
+// ==========================================
 
 setInterval(atualizarTiros, 1000 / 60);
 setInterval(atualizarInimigos, 1000 / 60);
@@ -61,6 +91,9 @@ function moverDireita() {
 }
 
 function atirar() {
+    tocarSomTiro(); // <--- Adicione esta linha aqui!
+
+    
     let gato = document.getElementById('gato');
     let posX = parseInt(gato.style.left) || 300;
     let posY = parseInt(gato.style.top) || 100;
